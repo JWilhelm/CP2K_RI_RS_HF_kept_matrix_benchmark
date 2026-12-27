@@ -1,6 +1,6 @@
-# RI-RS Hartree-Fock exchange without k-points in CP2K: interaction matrix kept during the SCF
+# RI-RS Hartree-Fock exchange without k-points in CP2K: Coulomb matrix V_ll' kept during the SCF
 
-Benchmark of a CP2K pull request. RI-RS (real-space resolution of the identity, `&HF%RI_RS`) computes the Hartree-Fock exchange from the values of the atomic orbitals at a small number of real-space points around each atom. It needs the matrix of the interaction between all pairs of these points. This matrix does not change during the SCF, so CP2K should keep it in memory. The current CP2K master usually discards it, although there is enough memory, and computes it again in every SCF step. With the pull request it is kept.
+Benchmark of a CP2K pull request. RI-RS (real-space resolution of the identity, `&HF%RI_RS`) computes the Hartree-Fock exchange from the values of the atomic orbitals at a small number of real-space points around each atom. It needs the Coulomb matrix V_ll' = Σ_PQ Z_lP Ṽ_PQ Z_l'Q between all pairs of these points l and l'. Z_lP are the RI-RS fit coefficients of the RI function P at the point l, and Ṽ_PQ is the Coulomb matrix of the RI functions, multiplied from both sides by the inverse RI metric. V_ll' does not change during the SCF, so CP2K should keep it in memory. The current CP2K master usually discards it, although there is enough memory, and computes it again in every SCF step. With the pull request it is kept.
 
 ![Run times of all 26 calculations](figure_all.png)
 
@@ -13,7 +13,7 @@ One node with 192 cores and 730 GB, 24 MPI ranks x 8 OpenMP threads. The list wa
 - 24 calculations of molecules with full Hartree-Fock exchange: water clusters, alkane chains and pieces of diamond with hydrogen at the surface, four sizes and two basis sets each.
 - The two hybrid-functional calculations of large cells without k-points from the [RI-RS benchmark set](https://github.com/JWilhelm/CP2K_RI_RS_benchmark_set). They stop after three SCF steps and start from PBE orbitals (`start.inp`, not part of the measured time).
 
-"Matrix computed" is the number of SCF steps in which the interaction matrix is computed, before and after the pull request. It follows from the number of matrix products (`dbcsr_products` in `results.csv`): seven in a step that computes the matrix, five in a step that uses the kept one. After the pull request the matrix is still computed again when the density matrix couples atoms that were not coupled in the steps before, because the matrix is stored only for pairs that are needed. This happens in the first steps, and in most steps for the longest alkane chain, which therefore gains little or nothing. For the two periodic cells the number of products is the same before and after.
+"Matrix computed" is the number of SCF steps in which the Coulomb matrix V_ll' is computed, before and after the pull request. It follows from the number of matrix products (`dbcsr_products` in `results.csv`): seven in a step that computes the matrix, five in a step that uses the kept one. After the pull request the matrix is still computed again when the density matrix couples atoms that were not coupled in the steps before, because the matrix is stored only for pairs that are needed. This happens in the first steps, and in most steps for the longest alkane chain, which therefore gains little or nothing. For the two periodic cells the number of products is the same before and after.
 
 Times in seconds, memory per node in GB, |ΔE| is the difference of the total energies before and after in meV.
 
