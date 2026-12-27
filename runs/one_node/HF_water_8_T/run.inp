@@ -1,0 +1,94 @@
+&GLOBAL
+  PRINT_LEVEL MEDIUM
+  PROJECT run
+  RUN_TYPE ENERGY
+  &TIMINGS
+    THRESHOLD 0.0001
+  &END TIMINGS
+&END GLOBAL
+&FORCE_EVAL
+  METHOD Quickstep
+  &DFT
+    BASIS_SET_FILE_NAME BASIS_ccGTH
+    POTENTIAL_FILE_NAME HF_POTENTIALS
+    &MGRID
+      CUTOFF 400
+      REL_CUTOFF 60
+    &END MGRID
+    &POISSON
+      PERIODIC NONE
+      POISSON_SOLVER WAVELET
+    &END POISSON
+    &QS
+      EPS_DEFAULT 1.0E-14
+      MIN_PAIR_LIST_RADIUS -1
+    &END QS
+    &SCF
+      EPS_SCF 1.0E-6
+      MAX_SCF 60
+      SCF_GUESS ATOMIC
+      &PRINT
+        &RESTART OFF
+        &END RESTART
+      &END PRINT
+    &END SCF
+    &XC
+      &HF
+        FRACTION 1.0
+        &INTERACTION_POTENTIAL
+          POTENTIAL_TYPE COULOMB
+        &END INTERACTION_POTENTIAL
+        &RI_RS
+          &AUTO_RI
+            RI_AO_RATIO 4
+          &END AUTO_RI
+          &GRID_OPTIMIZATION
+            RS_AO_RATIO 8
+          &END GRID_OPTIMIZATION
+        &END RI_RS
+      &END HF
+      &XC_FUNCTIONAL NONE
+      &END XC_FUNCTIONAL
+    &END XC
+  &END DFT
+  &SUBSYS
+    &CELL
+      ABC 17.0 17.0 17.0
+      PERIODIC NONE
+    &END CELL
+    &COORD
+      O     8.147161     9.111517     8.115785
+      H     7.834315     9.308674     7.232899
+      H     8.326978     9.968000     8.503516
+      O    10.602467     8.011522     8.056322
+      H    10.827231     7.306744     8.663776
+      H     9.691180     8.222213     8.259792
+      O     8.411616     9.916197     5.522568
+      H     8.156434     9.300469     4.835550
+      H     7.870199    10.689646     5.364844
+      O     6.548553     7.177947     9.455445
+      H     6.172769     7.621228    10.216050
+      H     7.115339     7.834611     9.050749
+      O     8.161875    11.925805     9.337919
+      H     8.730120    12.695683     9.313056
+      H     7.465094    12.121488     8.711471
+      O     8.273385     6.848950     5.352792
+      H     7.929874     5.971727     5.522239
+      H     8.683071     7.109720     6.177649
+      O     7.964393    10.406241    11.806904
+      H     8.037007    10.561338    10.865148
+      H     8.800667    10.704636    12.164450
+      O     8.314839     5.008480     9.007806
+      H     7.733468     5.723585     9.266387
+      H     8.118693     4.304317     9.625797
+    &END COORD
+    &KIND H
+      BASIS_SET cc-pVTZ-GTH-HF-q1
+      POTENTIAL GTH-HF-q1
+    &END KIND
+    &KIND O
+      BASIS_SET cc-pVTZ-GTH-HF-q6
+      POTENTIAL GTH-HF-q6
+    &END KIND
+  &END SUBSYS
+&END FORCE_EVAL
